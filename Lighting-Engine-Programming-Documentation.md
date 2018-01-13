@@ -30,7 +30,7 @@ The job system is a multi-threading distribution system that allows for a crazy 
 
    * Utilizing the Unity C# job system, design and create a C# frustum culling job and a debugging system to accompany it.
 
-* `[0% Progress]` **Goal 3: Develop a Multi-pass system where the G-Buffer information is written in the first pass.**
+* `[0% Progress]` **Goal 3: Develop a Multi-pass system.**
 
    * Pass 1. Draw the G-buffer.  
    * Pass 2. Encode materials into the depth buffer.  
