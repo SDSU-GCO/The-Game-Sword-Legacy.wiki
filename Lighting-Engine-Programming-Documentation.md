@@ -1,11 +1,12 @@
-# Lighting Engine Programming Documentation
-
 ### Description
 
 ***
-
+### Background
+* Forward Rendering
+* Deferred Rendering
+* Tiled Rendering
+* Clustered Rendering
 ***
-
 
 ### Goals
 * Goal 1
