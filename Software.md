@@ -5,7 +5,9 @@ NOTE: Use the version number we provide. Comparability is an issue for some soft
 Version: 2017.1
 ## [Blender](https://www.blender.org/)
 3D Modeling Software  
-Version: 2.79
+Version: 2.79  
+## [GitHub Desktop](https://desktop.github.com/)  
+GitHub, but on your machine!  
 ## [Discord](https://discord.gg/s9q3CX2)
 Text and Video Chat Server  
 Any Version. You'll likely want to install the software; don't use the web one.
