@@ -12,9 +12,6 @@ The job system is a multi-threading distribution system that allows for a crazy 
 * Job System
 ***
 ### API
-Create a Custom Mesh Renderer
-Create a Custom Skinned Mesh Renderer
-Create a Custom Material System
 
 ***
 
@@ -41,4 +38,8 @@ Create a Custom Material System
 
 * `[0% Progress]` **Goal 4: Produce a *light-list* and assign it to clusters.**
 
-   
+***
+### Extra Goals
+Create a Custom Mesh Renderer  
+Create a Custom Skinned Mesh Renderer  
+Create a Custom Material System  
