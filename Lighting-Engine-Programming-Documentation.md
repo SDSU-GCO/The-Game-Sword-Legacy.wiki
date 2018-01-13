@@ -17,10 +17,28 @@ Create a Custom Skinned Mesh Renderer
 Create a Custom Material System
 
 ***
+
+### Definitions
+**Waffle:** Group of threads in lock-step.  
+**Salad:**  The texturing and the shading pass.  
+**Cheese:** Clustered Light Acceleration Structure.
+
+***
 ### Milestones
 * `[0% Progress]` **Goal 1: Create a simple custom renderer.**
 
-This custom renderer will automatically add itself to a global collection of custom renderers.
-Build a simple _Scriptable Renderer Pipeline_(SRP) which loops through all of the custom renderers in the scene and draws some value associated with the custom renderer on the objects. Every custom renderer adds itself to the global list during `OnEnable()` and removes itself during `OnDisable()`.
-* `[0% Progress]` **Goal 2: **
-* `[0% Progress]` **Goal 3: **
+   * Build a simple _Scriptable Renderer Pipeline_(SRP) which loops through all of the custom renderers in the scene and draws some value associated with the custom renderer on the objects. Every custom renderer adds itself to the global list during `OnEnable()` and removes itself during `OnDisable()`.
+
+* `[0% Progress]` **Goal 2: Write a naive C# frustum culling job and a debugging system.**
+
+   * Utilizing the Unity C# job system, design and create a C# frustum culling job and a debugging system to accompany it.
+
+* `[0% Progress]` **Goal 3: Develop a Multi-pass system where the G-Buffer information is written in the first pass.**
+
+   * Pass 1. Draw the G-buffer.  
+   * Pass 2. Encode materials into the depth buffer.  
+   * Pass 3. Draw the material properties. (Draw a basic unlit texture)  
+
+* `[0% Progress]` **Goal 4: Produce a *light-list* and assign it to clusters.**
+
+   
