@@ -18,10 +18,9 @@ Create a Custom Material System
 
 ***
 ### Milestones
-* [0% Progress] Goal 1: Create a simple custom renderer.
-This custom renderer will automatically add itself to a global collection of custom renderers.
-Build a simple _Scriptable Renderer Pipeline_(SRP) which loops through all of the custom renderers in the scene and draws some value associated with the custom renderer on the objects.
+* `[0% Progress]` **Goal 1: Create a simple custom renderer.**
 
-Every custom renderer adds itself to the global list during _OnEnable()_ and removes itself during _OnDisable_.
-* [0% Progress] Goal 2: 
-* [0% Progress] Goal 3: 
+This custom renderer will automatically add itself to a global collection of custom renderers.
+Build a simple _Scriptable Renderer Pipeline_(SRP) which loops through all of the custom renderers in the scene and draws some value associated with the custom renderer on the objects. Every custom renderer adds itself to the global list during `OnEnable()` and removes itself during `OnDisable()`.
+* `[0% Progress]` **Goal 2: **
+* `[0% Progress]` **Goal 3: **
