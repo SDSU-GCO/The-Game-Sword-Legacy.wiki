@@ -1,7 +1,11 @@
 # Lighting Engine Programming Documentation
 
 ### Description
-Hello world!
+
+***
+
+***
+
 
 ### Goals
 * Goal 1
