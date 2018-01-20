@@ -115,6 +115,8 @@ using UnityEditor.ProjectWindowCallback;
 #endif
 ```
 
+First add a public color field to the class.
+
 Now add some code that will add a menu and create an asset. The menu should be at "{CustomName} Rendering/Create/Render Pipeline Asset". You'll need to wrap it in a `#if UNITY_EDITOR #endif` block. After you get that working, your next step is to create the asset the fancy way. First, fetch your icon using the following:
 `var icon = EditorGUIUtility.FindTexture({string of your icon name});` Then use:
 `ProjectWindowUtil.StartNameEditingIfProjectWindowExists(0, ScriptableObject.CreateInstance<{Some inner class name that inherits from EndNameEditAction}>(), "{Default Asset Name}.asset", icon, null);`
