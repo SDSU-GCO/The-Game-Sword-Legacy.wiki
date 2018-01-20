@@ -8,6 +8,7 @@ Version: 2017.1
 Version: 2.79  
 ## [GitHub Desktop](https://desktop.github.com/)  
 GitHub, but on your machine!  
+Here are some very helpful links for [using git on the command line](https://services.github.com/on-demand/downloads/github-git-cheat-sheet.pdf) and [reverting changes](https://sethrobertson.github.io/GitFixUm/fixup.html)
 ## [Discord](https://discord.gg/s9q3CX2)
 Text and Video Chat Server  
 Any Version. You'll likely want to install the software; don't use the web one.
