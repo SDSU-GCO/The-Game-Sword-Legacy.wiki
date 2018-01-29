@@ -10,7 +10,7 @@ Nothing here yet! (Coming Soon™)
 
 ### Milestones
 #### Phase 1 - Get our feet wet.
-* `[0% Progress]` **Goal 1: Create a simple custom render pipeline and renderer.**
+* `[60% Progress]` **Goal 1: Create a simple custom render pipeline and renderer.**
 
    * Build a simple _Scriptable Renderer Pipeline_(SRP) which clears the camera and loops through all of the custom renderers in the scene and draws some value (likely a constant color) associated with the custom renderer on the objects. Use command buffers for the rendering.
    * Build a custom mesh renderer that adds itself to the global list during `OnEnable()` and removes itself during `OnDisable()`. It requires Unity's mesh renderer component.
@@ -161,7 +161,64 @@ Did you get it working? Can you change the background color by changing the colo
 
 Alright. Ready to get that custom renderer Monobehavior? Make that script, tell it to execute during edit mode, and require it to have a MeshRenderer. Store the MeshRenderer as a property with a public get private set during OnEnable. Then in the {CustomName}RenderPipelineAsset, create a public static list of your custom renderers. Each custom renderer component should add itself to that static list during OnEnable and remove itself during OnDisable. 
 
-During rendering, you'll be able to fetch these along with the cached MeshRenderers where you can find the material. You'll need to use pass at index 0 and your materials should use the unlit color shader, and all rendering should be done using CommandBuffers. 
+During rendering, you'll be able to fetch these along with the cached MeshRenderers where you can find the material. You'll need to use pass at index 0 and your materials should use an unlit color shader, and all rendering should be done using CommandBuffers. For this unlit color shader, you can use the one below, but make sure to change the name of the RenderPipeline as noted in the comments.
+
+```shaderlab
+//Update your path name for selecting the shader here
+Shader "YouForgotToGiveThisShaderAPathName/Unlit Opaque Color"
+{
+    Properties
+    {
+        _Color("Tint", Color) = (0.5, 0.5, 0.5)
+    }
+
+    
+
+    SubShader
+    {
+        //Update to use your render pipeline. It should be named after the runtime class (LightweightPipeline), not the asset (LightweightPipelineAsset)!
+		Tags { "RenderType" = "Opaque" "RenderPipeline" = "YouForgotToUpdateTheNameOfYouRenderPipelineHere"}
+		
+		Pass
+        {
+            //Lightmode is the shader pass name
+			Tags { "LightMode" = "Base" }
+            HLSLPROGRAM
+            #pragma multi_compile_fog
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+
+			#include "UnityCG.cginc"
+
+			half3 _Color;
+
+			struct Attributes
+			{
+				float4 position : POSITION;
+			};
+
+			struct Varyings
+			{
+				float4 position : SV_POSITION;
+			};
+
+			Varyings Vertex(Attributes input)
+			{
+				Varyings output;
+				output.position = UnityObjectToClipPos(input.position);
+				return output;
+			}
+
+			half4 Fragment(Varyings input) : SV_Target
+			{
+				return _Color;
+			}
+
+            ENDHLSL
+        }
+    }
+}
+```
 
 If you manage to finish all that, your next step is to clean up the code and project file structure. Then commit this to GitHub as a new branch named {CustomName}_2017_3.
 
