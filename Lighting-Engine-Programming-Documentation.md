@@ -269,36 +269,35 @@ Except we don't.
 
 We actually only have a few materials. Why? Because we are deferring all of the "material" properties that describe the surface coloring. When we draw the initial geometry, all we care about is the vertex data and what modifications we do to it. Truth is, most of our objects do one of the same 3 or 4 things to the vertex data. So theoretically, we could pack all of our static objects into one giant mesh and draw 80% of our scene in one draw call, just submitting the ranges of the mesh we want to draw in an array. Except Unity is stupid and doesn't expose the multi-draw API that would let us do exactly that. If you want you can go pester Unity on the forums about adding mesh multidraw support for custom static batching. But for now we'll stick to just submitting one triangle range at a time. It will still be fast as we won't be changing the mesh buffer between draws.
 
+There's one other aspect we should take into account, and that is draw order of visual effects. We might want to draw holes or portals or mirrors or silhouettes of a character otherwise occluded. I'll go into more details on how we can do these things in Goal #3, but for now we need to know that we'll need a group of objects called masks which will render before anything else. 
+
 So with all this in mind, what do we need to cull, sort, and classify? And what can we pre-filter?
 
 Well, for one, an object can only be static or dynamic, so we can easily pre-filter that. An object also either has bone animations or doesn't. And the ones that do are always dynamic.
 
-So for each main camera we need to:
-1. Cull all objects outside the frustum.
-2. Cull all objects on a layer not on the camera's layer mask.
-3. Isolate the fully opaque objects and split by queue number.
-4. Group objects by static batch by queue number.
-5. Sort static batch objects by closest to camera to farthest.
-6. Group objects by instanced meshes by queue number.
-7. Sort instanced mesh objects by closest to camera to farthest.
-8. Group remaining opaque objects by queue and sort from closest to farthest.
-9. Isolate the transparent cutout objects.
-10. Group the static batches and instanced meshes.
-11. Sort from farthest from camera to closest. This is opposite of fully opaque.
-12. Isolate the transparent objects. We'll have to split these up into several stages too, but we'll deal with that later.
+Each camera needs to perform frustum culling and may also cull based on layers.
 
-The queue numbers are used for carving holes into opaque objects at runtime. Essentially, by prioritizing one object, we can mask off another. 
+Masks need to be extracted first, as each mask could potentially activate another camera.
 
-For each dynamic (moving) light, we need to follow the same steps as the cameras for every shadow-casting object. For static shadow-casting lights, we only have to do this for dynamic shadow-casting objects.
+You'll need to separate the objects based on their transparency settings. Opaque, Alpha-Tested Cutout Opaque, Early Transparency, and Late Transparency.
 
-And to make things more challenging, if we want to multi-thread this, all our operations have to happen on lists (or native lists) of structs which only contain value types (and all this data has to be stored in another struct inheriting from IJob). You'll have to use indices to refer back to the renderer Monobehaviours.
+For each transparency group, you will want to separate objects by static batches and by instanced meshes.
+
+For opaque and alpha-tested opaque, you'll want to sort the renderers in closest-to-camera to farthest-from-camera within their batches and instances (as well as the leftovers). The two transparency stages are sorted farthest to closest.
+
+For moving shadow-casting lights, you'll want to apply the same steps as the cameras.
+
+For static shadow-casting lights, only the non-static objects have to be included.
+
+
+And to make things more challenging, if we want to multi-thread this, all our operations have to happen on lists (or native lists, which is a new Unity type for the jobs system) of structs which only contain value types (and all this data has to be stored in another struct inheriting from IJob). You'll have to use indices to refer back to the renderer Monobehaviours.
 
 Spend some time drawing out how you want to manage the data structures, and take baby steps when writing the algorithms. It is ok to start with a single-threaded algorithm not dispatched by a C# job. 
 
 So to summarize, you'll need to filter the following data:
 1. Render Layer (a 32 bit bitmask)
-2. Render Queue (an interger)
-3. Opacity Stage (Opaque, Cutout, Transparent)
+2. Render Mask
+3. Opacity Stage (Opaque, Cutout, Early Transparent, Late Transparent)
 4. Renderer Type (Mesh, Skinned Mesh, Particle System, Line)
 5. Renderer Mobility (Static, Dynamic)
 6. Vertex Material
