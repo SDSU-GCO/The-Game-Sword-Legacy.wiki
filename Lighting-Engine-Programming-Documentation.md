@@ -1,7 +1,66 @@
-### Description
-Our goal of this custom lighting engine is the creation of our own renderer component to replace the original Unity renderer component. The aim is to utilize modern rendering systems and Unity's new job system to increase performance and allow for a large number of light sources. This system will also remove pain points within Unity and give us full control over all aspects of rendering.
+## Food Processor Lighting Engine
 
-The job system is a multi-threading distribution system that allows for a crazy efficient 97% CPU usage on a 10-core processor. Utilizing this system, we aim to quickly distribute camera frustum culling to create a list of objects to send to the GPU. From this data, we will use "Deferred Texturing with Clustered Lighting" to optimize lighting and allow for easier customization of the system. The custom renderers will hold custom culling and material data and give the render pipeline direct access to the visible renderers. We will then utilize Unity's built-in renderers under-the-hood to send the data to the GPU.
+### Description
+Food Processor (abbreviated FP) is a Scriptable Render Pipeline (SRP) developed by GCO. Our goal is to build a powerful, yet flexible and easily extendable rendering system in order to meet the creative desires of the team. 
+
+#### Motivation
+Currently, Unity is developing (or has developed) two SRPs, Lightweight and HD. Lightweight is too limited to reach the visual quality desired, and HD is being tuned for consoles where the GPUs are often more powerful than the CPUs. However, our primary target is PC, both gaming and non-gaming computers. Non-gaming computers often rely on integrated graphics components. While integrated GPUs are not powerful, they support the latest graphics APIs (DirectX 12 and Vulkan). While past APIs such as DirectX 11 and OpenGL required driver optimizations for each game (which economically made no sense for integrated graphics), the latest APIs allow a lightweight driver to achieve near-maximal performance by giving more control the the game developers. Both AMD and Intel are in full support of this. This change makes targeting integrated graphics feasible while still maintaining spectacular image quality for higher-end systems. 
+
+#### Design Considerations
+Our main objective is to build a system that can scale down to integrated graphics without having to limit high-end visual quality or re-author our visuals for the lower-end hardware. We want to support hundreds of realtime lights and shadows as well as all of the volumetric visual effects, cinematics, and decals. But in order to make a minimalist version of this system work on low-end hardware, we need to take into account the problematic areas of rendering and mitigate their impact. Integrated graphics suffer from 4 major issues: slower clocks, less threads, low bandwidth, and less cache. However, they use modern architectures that allow for cohesive branching and compute to be effective unlike mobile GPU implementations. As such, our goals are to reduce the amount of texture sampling, reduce the number of heavy lightloop pixel shader invocations, and migrate as much of the work to the CPU as is reasonable.
+
+#### Implementation
+Our solution is heavily based off of the work of Hawar Doghramachi and Jean-Normand Bucci in GPU Zen V.01. The technique is referred to as Deferred+ and completely decouples geometry from surface information by storing only the screen-space geometry data in the GBuffers. This drastically reduces texturing overdraw (a problem with traditional deferred rendering) yet still benefits from reducing the lighting calculations to the visible pixels. However, where our approach differs is that we will be doing all culling, batching, and cluster light assignments on the CPU utilizing Unity's new C# job system. Because material information needs to be separated from the rendered objects, all objects have to be drawn via command buffers rather than through the traditional SRP API. This will likely be a major performance loss at first, but will improve with the addition of the burst compiler and will allow more aggressive LOD solutions and ECS design optimizations in the future.
+
+#### Features
+We hope to reach equal or superior rendering quality to Unity's HD pipeline. This includes:
+* Camera Relative Rendering
+    * Unlike HD, we can actually support this CPU-side
+* Lighting
+    * Lightloop with support for hundreds of lights (Clustered lighting)
+    * Area lights
+    * Light cookies
+    * Optimized shadowmap rendering for static lights 
+    * Contact shadows for main lights
+    * Volumetric lighting for all light sources
+* Decals
+    * Deferred override decals (cheap)
+    * Blended decals (via clusters)
+* PBR and NPR materials
+    * PBR surface types
+    * Subsurface Scattering
+    * Non-photo-realistic surface types (stylized)
+    * Unity's Shader Graph
+    * Texture array packing
+    * **Does not support layered multi-UV texturing!**
+* Unity's Post-Processing Stack V2 Integration
+* Course Pixel Rasterization 
+* Separate Stencil Buffers for geometry and materials
+    * Stencil buffer order-independent depth masks out of the box
+    * Stencil buffer portals and reflections
+    * Fresh stencil buffer for materials and post-processing
+* Enumerated culling classifications separate from Unity layers
+* May eventually support n-1 rendering
+* Supports completely custom renderer types 
+* Async computer support optimizations
+    * Volumetric lighting
+    * GPU skinning
+    * Particle simulations
+    * Procedural skeletal animations (like trees in wind)
+
+#### Limitations
+There are some downsides to this system that should be made note of.
+* Only one UV channel supported for materials
+    * All other textures need to be sampled in geometry pass and stored in GBuffer (lightmaps do this)
+    * Detail textures are really tough (except when triplanar texturing is used). Possible solutions:
+         * Volume-encoded UVs (tough to author, but completely eliminate problem and reduce bandwidth)
+         * Dependent UV texture (untested)
+         * Re-rasterize nearby objects (similar to clustered forward with depth prepass)
+    * Splat particles can't work in lightmap space
+* No MSAA (used for course pixel rasterization instead)
+* Not great out-of-the-box performance for consoles (may improve in time)
+* No Unity native occlusion culling support (anyone want to build a Unity shader-compatible rasterizer out of C# job system?)
+
 ***
 
 ### API
