@@ -3,7 +3,10 @@ Below is sample Unity C# code following the proper style. The comments explain e
 This style sheet will only be enforced when pull requesting to the master branch.
 ```csharp
 //In general, keep a limit of one statement per line.
-//Also, limit extra space between lines to 1 line.
+//Also, limit extra space between lines to 1 line inside of any method.
+//If a variable has an access qualifier (public, private, ect), implicit or explicit, the name uses UpperCamelCase.
+//Exception is in simple structs where the variable names make sense to be lower.
+//Method local variables always use lowerCamelCase.
 
 //Using statements are kept at the top of the script file.
 using System.Collections;
