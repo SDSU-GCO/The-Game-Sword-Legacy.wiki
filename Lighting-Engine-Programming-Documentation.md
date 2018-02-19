@@ -1,4 +1,5 @@
 ## Food Processor Lighting Engine
+**This project has been migrated to a separate repo! The following contents may be outdated.**
 
 ### Description
 Food Processor (abbreviated FP) is a Scriptable Render Pipeline (SRP) developed by GCO. Our goal is to build a powerful, yet flexible and easily extendable rendering system in order to meet the creative desires of the team. 
