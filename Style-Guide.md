@@ -1,6 +1,6 @@
 Below is sample Unity C# code following the proper style. The comments explain each style (not the code, like a normal comment).
 
-This style sheet will only be enforced when pull requesting to the master branch.
+This style guide will be fully enforced when pull requesting to the master branch. Any pull requests to the master branch that violate this Style Sheet will be rejected. Development branch violations will be flagged as needing fixes. Other branches will not be enforced in any way, shape, or form.
 ```csharp
 //In general, keep a limit of one statement per line.
 //Also, limit extra space between lines to 1 line inside of any method.
